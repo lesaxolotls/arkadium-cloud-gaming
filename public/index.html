@@ -20,6 +20,24 @@
     <div class="top-status"><span class="status-dot"></span> PORTAIL EN DÉVELOPPEMENT</div>
   </header>
   <main>
+    <section id="admin-panel" class="admin-section" hidden>
+      <div class="section-heading">
+        <div><div class="panel-label">ESPACE PRIVÉ</div><h2>Administration des accès</h2></div>
+        <span class="stage-pill">ADMIN</span>
+      </div>
+      <div class="admin-panel">
+        <form id="add-player-form">
+          <label for="steam-id-input">SteamID64 du joueur</label>
+          <div class="add-player-row">
+            <input id="steam-id-input" inputmode="numeric" pattern="[0-9]{17}" maxlength="17" placeholder="SteamID64 à 17 chiffres" required>
+            <button type="submit">Ajouter</button>
+          </div>
+          <p id="admin-message" class="admin-message" role="status">Seul l'administrateur peut gérer cette liste.</p>
+        </form>
+        <div class="admin-list-heading"><strong>Comptes enregistrés</strong><button id="refresh-users" class="small-button" type="button">Actualiser</button></div>
+        <div id="admin-users" class="admin-users">Chargement…</div>
+      </div>
+    </section>
     <section class="hero">
       <div class="eyebrow"><span></span> CLOUD GAMING • UNTURNED</div>
       <h1>TON UNIVERS.<br><span>TON NAVIGATEUR.</span></h1>
