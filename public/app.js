@@ -38,7 +38,7 @@ function el(tag, className, text) {
 }
 
 function displayName(user) {
-  return user.profile && user.profile.name ? user.profile.name : "Joueur " + user.steamId.slice(-5);
+  return user.profile && user.profile.name ? user.profile.name : "Pseudo Steam indisponible";
 }
 
 function formatDate(value) {
@@ -79,13 +79,13 @@ function makeProfile(user) {
   const name = el("strong", "", displayName(user));
   const id = el("span", "", user.steamId);
   names.append(name, id);
-  if (user.profile && user.profile.profileUrl) {
-    const profileLink = el("a", "steam-profile-link", "Profil Steam");
-    profileLink.href = user.profile.profileUrl;
-    profileLink.target = "_blank";
-    profileLink.rel = "noopener noreferrer";
-    names.append(profileLink);
-  }
+  const profileLink = el("a", "steam-profile-link", "Ouvrir le profil Steam");
+  profileLink.href = user.profile && user.profile.profileUrl
+    ? user.profile.profileUrl
+    : "https://steamcommunity.com/profiles/" + user.steamId + "/";
+  profileLink.target = "_blank";
+  profileLink.rel = "noopener noreferrer";
+  names.append(profileLink);
   wrap.append(names);
   return wrap;
 }
@@ -308,13 +308,18 @@ async function refreshAccount() {
     if (response.authenticated && response.authorized) {
       currentSteamId = response.steamId;
       isAdmin = Boolean(response.isAdmin);
-      const name = response.profile && response.profile.name ? response.profile.name : "Compte Steam " + response.steamId;
-      message.textContent = "Compte Steam vérifié et autorisé. Tu peux vérifier la présence d'Unturned sur ton compte.";
+      const name = response.profile && response.profile.name ? response.profile.name : "SteamID64 " + response.steamId;
+      message.textContent = "Compte Steam vérifié et autorisé. Tu peux utiliser Arkadium.";
       accountProfile.textContent = "Connecté en tant que " + name;
       accountProfile.hidden = false;
       loginButton.hidden = true;
       logoutButton.hidden = false;
-      gameCheckButton.hidden = false;
+      gameCheckButton.hidden = !response.steamApiConfigured;
+      gameCheckResult.hidden = Boolean(response.steamApiConfigured);
+      if (!response.steamApiConfigured) {
+        gameCheckResult.textContent = "Vérification automatique d'Unturned indisponible (option facultative). Cela ne bloque pas ton accès à Arkadium.";
+        gameCheckResult.className = "game-check-result";
+      }
       steamServiceState.textContent = "Compte vérifié et autorisé";
       steamServiceDot.className = "status-dot online";
       adminPanel.hidden = !isAdmin;
@@ -412,7 +417,11 @@ gameCheckButton.addEventListener("click", async () => {
   try {
     const data = await api("/api/steam/game-check");
     gameCheckResult.textContent = data.message;
-    gameCheckResult.classList.add(data.status === "found" ? "success" : data.status === "not_found" ? "warning" : "error");
+    gameCheckResult.classList.add(
+      data.status === "found" ? "success" :
+      data.status === "not_found" ? "warning" :
+      data.status === "not_configured" ? "" : "error"
+    );
   } catch (error) {
     gameCheckResult.textContent = error.message;
     gameCheckResult.classList.add("error");
