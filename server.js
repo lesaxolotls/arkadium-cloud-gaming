@@ -8,16 +8,21 @@ const helmet = require("helmet");
 const { rateLimit } = require("express-rate-limit");
 const openid = require("openid");
 const path = require("path");
+const fs = require("fs");
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
 const BASE_URL = String(process.env.BASE_URL || "http://localhost:3000").replace(/\/$/, "");
 const IS_PRODUCTION = process.env.NODE_ENV === "production";
 const SESSION_SECRET = process.env.SESSION_SECRET || "";
+const ADMIN_STEAM_ID = String(process.env.ADMIN_STEAM_ID || "").trim();
+const DATA_DIR = path.join(__dirname, "data");
+const USERS_FILE = path.join(DATA_DIR, "access.json");
 
 if (IS_PRODUCTION && SESSION_SECRET.length < 32) {
   throw new Error("SESSION_SECRET doit contenir au moins 32 caractères en production.");
 }
+if (ADMIN_STEAM_ID && !/^\d{17}$/.test(ADMIN_STEAM_ID)) throw new Error("ADMIN_STEAM_ID invalide.");
 if (IS_PRODUCTION && !BASE_URL.startsWith("https://")) {
   throw new Error("BASE_URL doit utiliser HTTPS en production.");
 }
@@ -57,13 +62,48 @@ const relyingParty = new openid.RelyingParty(
   []
 );
 
-function getAllowlist() {
-  return new Set(
-    String(process.env.STEAM_ALLOWLIST || "")
-      .split(",")
-      .map(value => value.trim())
-      .filter(value => /^\d{17}$/.test(value))
-  );
+function readUsers() {
+  try {
+    const data = JSON.parse(fs.readFileSync(USERS_FILE, "utf8"));
+    return Array.isArray(data.users) ? data.users : [];
+  } catch (error) {
+    if (error.code !== "ENOENT") console.error("Lecture access.json impossible:", error);
+    return [];
+  }
+}
+
+function writeUsers(users) {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  const tempFile = USERS_FILE + ".tmp";
+  fs.writeFileSync(tempFile, JSON.stringify({ users }, null, 2) + "\n", { mode: 0o600 });
+  fs.renameSync(tempFile, USERS_FILE);
+}
+
+function initializeUsers() {
+  const users = readUsers();
+  if (users.length === 0) {
+    const ids = String(process.env.STEAM_ALLOWLIST || "").split(",")
+      .map(value => value.trim()).filter(value => /^\d{17}$/.test(value));
+    if (ADMIN_STEAM_ID) ids.push(ADMIN_STEAM_ID);
+    writeUsers([...new Set(ids)].map(steamId => ({
+      steamId, status: "active", addedAt: new Date().toISOString()
+    })));
+  } else if (ADMIN_STEAM_ID && !users.some(user => user.steamId === ADMIN_STEAM_ID)) {
+    users.push({ steamId: ADMIN_STEAM_ID, status: "active", addedAt: new Date().toISOString() });
+    writeUsers(users);
+  }
+}
+initializeUsers();
+
+function isAuthorized(steamId) {
+  const user = readUsers().find(item => item.steamId === steamId);
+  return Boolean(user && user.status === "active");
+}
+function requireAdmin(req, res, next) {
+  if (!ADMIN_STEAM_ID || req.session.steamId !== ADMIN_STEAM_ID) {
+    return res.status(403).json({ error: "Accès administrateur refusé." });
+  }
+  next();
 }
 
 app.use(express.static(path.join(__dirname, "public")));
@@ -87,9 +127,48 @@ app.get("/api/me", (req, res) => {
   }
   res.json({
     authenticated: true,
-    authorized: getAllowlist().has(req.session.steamId),
+    authorized: isAuthorized(req.session.steamId),
+    isAdmin: Boolean(ADMIN_STEAM_ID && req.session.steamId === ADMIN_STEAM_ID),
     steamId: req.session.steamId
   });
+});
+
+
+app.get("/api/admin/users", requireAdmin, (_req, res) => {
+  res.json({ users: readUsers() });
+});
+
+app.post("/api/admin/users", requireAdmin, (req, res) => {
+  const steamId = String(req.body && req.body.steamId || "").trim();
+  if (!/^\d{17}$/.test(steamId)) return res.status(400).json({ error: "SteamID64 invalide : 17 chiffres requis." });
+  const users = readUsers();
+  if (users.some(user => user.steamId === steamId)) return res.status(409).json({ error: "Ce compte existe déjà." });
+  users.push({ steamId, status: "active", addedAt: new Date().toISOString() });
+  writeUsers(users);
+  res.status(201).json({ ok: true });
+});
+
+app.patch("/api/admin/users/:steamId", requireAdmin, (req, res) => {
+  const steamId = String(req.params.steamId || "");
+  const status = String(req.body && req.body.status || "");
+  if (!/^\d{17}$/.test(steamId) || !["active", "suspended"].includes(status)) return res.status(400).json({ error: "Demande invalide." });
+  if (steamId === ADMIN_STEAM_ID) return res.status(400).json({ error: "Impossible de suspendre l'administrateur principal." });
+  const users = readUsers();
+  const user = users.find(item => item.steamId === steamId);
+  if (!user) return res.status(404).json({ error: "Compte introuvable." });
+  user.status = status;
+  writeUsers(users);
+  res.json({ ok: true });
+});
+
+app.delete("/api/admin/users/:steamId", requireAdmin, (req, res) => {
+  const steamId = String(req.params.steamId || "");
+  if (!/^\d{17}$/.test(steamId) || steamId === ADMIN_STEAM_ID) return res.status(400).json({ error: "Suppression impossible." });
+  const users = readUsers();
+  const filtered = users.filter(user => user.steamId !== steamId);
+  if (filtered.length === users.length) return res.status(404).json({ error: "Compte introuvable." });
+  writeUsers(filtered);
+  res.json({ ok: true });
 });
 
 app.get("/auth/steam", authLimiter, (_req, res) => {
@@ -120,7 +199,7 @@ app.get("/auth/steam/callback", authLimiter, (req, res) => {
     }
 
     const steamId = match[1];
-    if (!getAllowlist().has(steamId)) {
+    if (!isAuthorized(steamId)) {
       return res.status(403).send("Ce compte Steam ne figure pas dans la liste des comptes autorisés.");
     }
 
