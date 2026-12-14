@@ -285,6 +285,8 @@ app.get("/api/status", (_req, res) => {
   res.json({
     service: "Arkadium Cloud Gaming",
     gameStreaming: false,
+    steamProfileLookup: Boolean(STEAM_API_KEY),
+    steamGameCheck: Boolean(STEAM_API_KEY),
     maxPlayers: 5,
     stage: "website-and-steam-access"
   });
@@ -292,7 +294,11 @@ app.get("/api/status", (_req, res) => {
 
 app.get("/api/me", async (req, res) => {
   if (!req.session.steamId) {
-    return res.json({ authenticated: false, authorized: false });
+    return res.json({
+      authenticated: false,
+      authorized: false,
+      steamApiConfigured: Boolean(STEAM_API_KEY)
+    });
   }
   const steamId = req.session.steamId;
   const profiles = await getSteamProfiles([steamId]);
@@ -301,7 +307,8 @@ app.get("/api/me", async (req, res) => {
     authorized: isAuthorized(steamId),
     isAdmin: Boolean(ADMIN_STEAM_ID && steamId === ADMIN_STEAM_ID),
     steamId: steamId,
-    profile: profiles[steamId] || null
+    profile: profiles[steamId] || null,
+    steamApiConfigured: Boolean(STEAM_API_KEY)
   });
 });
 
@@ -333,9 +340,9 @@ app.get("/api/my-session", requireUser, (req, res) => {
 
 app.get("/api/steam/game-check", requireUser, gameCheckLimiter, async (req, res) => {
   if (!STEAM_API_KEY) {
-    return res.status(503).json({
-      status: "unavailable",
-      message: "La vérification Steam n'est pas configurée. L'administrateur doit ajouter STEAM_API_KEY dans les variables du serveur."
+    return res.json({
+      status: "not_configured",
+      message: "La vérification automatique d'Unturned est facultative et n'est pas configurée. Tu peux utiliser Arkadium normalement sans cette fonction."
     });
   }
 
