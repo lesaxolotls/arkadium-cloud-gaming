@@ -22,10 +22,24 @@
   <main>
     <section id="admin-panel" class="admin-section" hidden>
       <div class="section-heading">
-        <div><div class="panel-label">ESPACE PRIVÉ</div><h2>Administration des accès</h2></div>
+        <div><div class="panel-label">ESPACE PRIVÉ</div><h2>Administration Arkadium</h2></div>
         <span class="stage-pill">ADMIN</span>
       </div>
-      <div class="admin-panel">
+
+      <div class="admin-stats">
+        <article class="admin-stat"><span>COMPTES AUTORISÉS</span><strong id="stat-users">—</strong></article>
+        <article class="admin-stat"><span>SUR LE SITE</span><strong id="stat-online">—</strong></article>
+        <article class="admin-stat"><span>EN JEU</span><strong id="stat-ingame">—</strong></article>
+      </div>
+
+      <div class="admin-panel admin-block">
+        <div class="admin-block-heading"><div><div class="panel-label">ACTIVITÉ EN DIRECT</div><h3>Joueurs connectés</h3></div><button id="refresh-users" class="small-button" type="button">Actualiser</button></div>
+        <p class="admin-hint">« Sur le site » est détecté automatiquement. « En jeu » sera activé lorsque le serveur de streaming transmettra l'état des sessions.</p>
+        <div id="admin-presence" class="admin-users">Chargement…</div>
+      </div>
+
+      <div class="admin-panel admin-block">
+        <div class="admin-block-heading"><div><div class="panel-label">ACCÈS STEAM</div><h3>Gestion des comptes</h3></div></div>
         <form id="add-player-form">
           <label for="steam-id-input">SteamID64 du joueur</label>
           <div class="add-player-row">
@@ -34,10 +48,36 @@
           </div>
           <p id="admin-message" class="admin-message" role="status">Seul l'administrateur peut gérer cette liste.</p>
         </form>
-        <div class="admin-list-heading"><strong>Comptes enregistrés</strong><button id="refresh-users" class="small-button" type="button">Actualiser</button></div>
         <div id="admin-users" class="admin-users">Chargement…</div>
       </div>
+
+      <div class="admin-panel admin-block">
+        <div class="admin-block-heading"><div><div class="panel-label">CONSOLE ADMIN</div><h3>Commandes rapides</h3></div></div>
+        <form id="admin-command-form" class="admin-command-form">
+          <input id="admin-command-input" autocomplete="off" placeholder="/help" aria-label="Commande administrateur">
+          <button type="submit">Exécuter</button>
+        </form>
+        <p class="admin-hint">Commandes disponibles : /help, /status, /announce, /suspend, /activate et /remove.</p>
+        <p id="admin-command-result" class="admin-message" role="status">Utilise /help pour afficher les commandes.</p>
+      </div>
+
+      <div class="admin-panel admin-block">
+        <div class="admin-block-heading"><div><div class="panel-label">COMMUNICATION</div><h3>Publier une actualité</h3></div></div>
+        <form id="admin-news-form" class="admin-news-form">
+          <input id="news-title-input" maxlength="100" placeholder="Titre de l'actualité" required>
+          <textarea id="news-body-input" maxlength="800" rows="3" placeholder="Message à publier aux joueurs…" required></textarea>
+          <button type="submit">Publier l'actualité</button>
+        </form>
+        <p id="admin-news-message" class="admin-message" role="status"></p>
+        <div id="admin-news-list" class="admin-feed">Chargement…</div>
+      </div>
+
+      <div class="admin-panel admin-block">
+        <div class="admin-block-heading"><div><div class="panel-label">HISTORIQUE</div><h3>Journal d'activité</h3></div><button id="refresh-logs" class="small-button" type="button">Actualiser</button></div>
+        <div id="admin-logs" class="admin-feed">Chargement…</div>
+      </div>
     </section>
+
     <section class="hero">
       <div class="eyebrow"><span></span> CLOUD GAMING • UNTURNED</div>
       <h1>TON UNIVERS.<br><span>TON NAVIGATEUR.</span></h1>
@@ -48,7 +88,11 @@
           <div class="steam-symbol">S</div>
         </div>
         <p id="account-message" class="account-message">Vérification de ta session…</p>
+        <p id="account-profile" class="account-profile" hidden></p>
         <a id="login-button" class="steam-button" href="/auth/steam"><span class="steam-icon">S</span> SE CONNECTER AVEC STEAM</a>
+        <button id="game-check-button" class="secondary-button" type="button" hidden>Vérifier si j'ai Unturned</button>
+        <p id="game-check-result" class="game-check-result" role="status" hidden></p>
+        <a id="join-session-button" class="join-session-button" href="#" target="_blank" rel="noopener noreferrer" hidden>Rejoindre ma session</a>
         <button id="logout-button" class="logout-button" hidden>Se déconnecter</button>
         <p class="privacy-note">Arkadium vérifie ton identité via Steam OpenID. Ton mot de passe Steam n'est jamais demandé par ce site.</p>
       </div>
@@ -69,6 +113,14 @@
         <article class="service-card"><div class="service-icon">▣</div><div class="service-name">Streaming Unturned</div><div class="service-state"><span class="status-dot offline"></span> Machine à trouver</div></article>
       </div>
       <p class="footnote">Le streaming du jeu n'est pas encore activé. Une machine dédiée avec GPU sera nécessaire avant de pouvoir jouer.</p>
+    </section>
+
+    <section class="public-news-section">
+      <div class="section-heading">
+        <div><div class="panel-label">ARKADIUM</div><h2>Actualités</h2></div>
+        <span class="stage-pill">COMMUNAUTÉ</span>
+      </div>
+      <div id="public-news-feed" class="public-news-feed"><p class="admin-hint">Chargement des actualités…</p></div>
     </section>
   </main>
   <footer><span>ARKADIUM CLOUD GAMING</span><span>FAIT POUR LA COMMUNAUTÉ</span></footer>
