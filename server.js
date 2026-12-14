@@ -22,7 +22,9 @@ if (IS_PRODUCTION && !BASE_URL.startsWith("https://")) {
   throw new Error("BASE_URL doit utiliser HTTPS en production.");
 }
 
-if (IS_PRODUCTION) app.set("trust proxy", 1);
+// Codespaces et les hébergeurs passent par un proxy HTTPS.
+// On fait confiance au premier proxy pour lire correctement X-Forwarded-For.
+app.set("trust proxy", 1);
 
 app.disable("x-powered-by");
 app.use(helmet());
