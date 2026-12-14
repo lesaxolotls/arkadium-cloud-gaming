@@ -42,8 +42,8 @@ Prérequis :
    SESSION_SECRET=remplacer-par-une-cle-aleatoire-longue-et-secrete
    STEAM_ALLOWLIST=76561199684754580
    ADMIN_STEAM_ID=76561199684754580
-   STEAM_API_KEY=ta-cle-steam-web-api
-   CLOUD_AGENT_TOKEN=un-secret-aleatoire-long-pour-la-future-machine-de-jeu
+   STEAM_API_KEY=
+   CLOUD_AGENT_TOKEN=
    NODE_ENV=production
    PORT=3000
    ```
