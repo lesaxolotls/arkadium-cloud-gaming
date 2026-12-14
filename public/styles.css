@@ -65,3 +65,70 @@ footer{padding:24px clamp(22px,7vw,110px);border-top:1px solid #ffffff12;display
 .user-active{color:#54d69a!important}.user-suspended{color:#ff9292!important}
 .admin-user-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:600px){.add-player-row{flex-direction:column}.admin-user{align-items:flex-start;flex-direction:column}.admin-user-actions{justify-content:flex-start}}
+
+
+/* Tableau de bord administrateur */
+.admin-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.admin-stat{padding:16px;background:linear-gradient(145deg,#132238,#0e1727);border:1px solid var(--line);border-radius:11px;display:grid;gap:8px}
+.admin-stat span{font-family:monospace;font-size:9px;letter-spacing:1px;color:var(--muted)}
+.admin-stat strong{font-size:27px;color:var(--cyan)}
+.admin-block{margin:0 0 14px}
+.admin-block-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.admin-block-heading h3{margin:6px 0 0;font-size:17px}
+.admin-hint{margin:0 0 14px;font-size:11px;line-height:1.6;color:var(--muted)}
+.admin-player-main{display:grid;gap:9px;min-width:0}
+.player-identity{display:flex;align-items:center;gap:10px;min-width:0}
+.steam-avatar{width:38px;height:38px;border-radius:8px;object-fit:cover;background:#24334b}
+.player-names{display:grid;gap:4px;min-width:0}
+.player-names strong{font-size:12px;color:var(--text);overflow-wrap:anywhere}
+.player-names span{font-family:monospace;font-size:9px;color:var(--muted)}
+.steam-profile-link{font-size:10px;color:var(--cyan);text-decoration:none;width:max-content}
+.steam-profile-link:hover{text-decoration:underline}
+.presence-chip{display:inline-flex;width:max-content;padding:5px 8px;border:1px solid var(--line);border-radius:30px;font-size:10px;color:var(--muted)}
+.presence-in_game{color:#54d69a;border-color:#54d69a55;background:#54d69a0d}
+.presence-on_site{color:var(--cyan);border-color:#54e2df55;background:#54e2df0d}
+.presence-suspended{color:#ff9292;border-color:#ff929255}
+.presence-offline{color:#91a0b8}
+.admin-player-meta{font-size:10px;color:var(--muted)}
+.admin-user{align-items:center}
+.admin-user-actions .join-admin-button{color:var(--cyan);text-decoration:none;white-space:nowrap}
+.admin-command-form{display:flex;gap:9px}
+.admin-command-form input,.admin-news-form input,.admin-news-form textarea{min-width:0;flex:1;background:#080d19;border:1px solid var(--line);border-radius:7px;padding:12px;color:var(--text);font:inherit;font-size:12px}
+.admin-command-form button,.admin-news-form button,.secondary-button,.join-session-button{border:1px solid #54e2df55;background:#54e2df;color:#07131b;border-radius:7px;padding:10px 15px;font-weight:700;font-size:11px;cursor:pointer;text-decoration:none;text-align:center}
+.admin-command-form button:hover,.admin-news-form button:hover,.secondary-button:hover,.join-session-button:hover{background:#83f0ec}
+.admin-news-form{display:grid;gap:10px}
+.admin-news-form textarea{resize:vertical;line-height:1.5}
+.admin-news-form button{justify-self:start}
+.admin-feed{display:grid;gap:9px;margin-top:12px}
+.admin-feed-item,.log-item{padding:12px;background:#111e31;border:1px solid #24334b;border-radius:8px}
+.feed-item-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.feed-item-heading strong,.feed-item-heading h3{margin:0;font-size:12px;color:var(--text)}
+.feed-item-heading time{font-size:9px;color:var(--muted);white-space:nowrap}
+.admin-feed-item p,.log-item p{margin:9px 0 0;font-size:11px;line-height:1.6;color:#b1bfd2;white-space:pre-wrap;overflow-wrap:anywhere}
+.admin-feed-item button{margin-top:10px}
+.log-item .log-meta{font-size:9px;color:var(--muted)}
+.empty-feed{font-size:11px;line-height:1.6;color:var(--muted);margin:4px 0}
+.account-profile{display:flex;align-items:center;gap:8px;color:var(--cyan);font-size:12px;margin:0 0 12px}
+.secondary-button,.join-session-button{display:block;width:100%;margin-top:10px;min-height:42px}
+.secondary-button:disabled{opacity:.55;cursor:wait}
+.game-check-result{padding:10px 12px;border:1px solid var(--line);border-radius:7px;font-size:11px;line-height:1.6;color:var(--muted);background:#080d19}
+.game-check-result.success{color:#54d69a;border-color:#54d69a55}
+.game-check-result.warning{color:#e2c071;border-color:#e2c07155}
+.game-check-result.error{color:#ff9292;border-color:#ff929255}
+.join-session-button{background:#54d69a;border-color:#54d69a;color:#061a12}
+.public-news-section{max-width:900px;margin:0 auto;padding:0 24px 80px}
+.public-news-feed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.public-news-card{padding:18px;background:#0e1727;border:1px solid var(--line);border-radius:11px}
+.public-news-card h3{margin:0;font-size:14px}
+.public-news-card time{font-size:9px;color:var(--muted)}
+.public-news-card p{margin:12px 0 0;color:#b1bfd2;font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+
+@media(max-width:650px){
+  .admin-stats{grid-template-columns:1fr}
+  .admin-command-form{flex-direction:column}
+  .admin-command-form button{min-height:40px}
+  .public-news-feed{grid-template-columns:1fr}
+  .feed-item-heading{flex-direction:column;gap:5px}
+  .admin-user{align-items:flex-start;flex-direction:column}
+  .admin-user-actions{justify-content:flex-start}
+}
