@@ -8,6 +8,10 @@ Portail web Arkadium pour préparer l'accès à Unturned depuis un navigateur.
 - Authentification Steam OpenID (aucun mot de passe Steam n'est demandé ou stocké).
 - Liste des comptes autorisés par SteamID64.
 - Espace administrateur pour ajouter, suspendre, réactiver et retirer des comptes.
+- Présence en direct : joueurs sur le site et sessions de jeu déclarées par l'agent cloud.
+- Profils Steam (pseudo et avatar) via Steam Web API.
+- Vérification de la présence d'Unturned dans les jeux visibles du compte Steam.
+- Console de commandes administrateur, fil d'actualités et journal d'activité.
 - Session web avec cookie HTTP-only.
 - Route de santé `GET /health`.
 - Image Docker et déploiement Docker Compose.
@@ -38,6 +42,8 @@ Prérequis :
    SESSION_SECRET=remplacer-par-une-cle-aleatoire-longue-et-secrete
    STEAM_ALLOWLIST=76561199684754580
    ADMIN_STEAM_ID=76561199684754580
+   STEAM_API_KEY=ta-cle-steam-web-api
+   CLOUD_AGENT_TOKEN=un-secret-aleatoire-long-pour-la-future-machine-de-jeu
    NODE_ENV=production
    PORT=3000
    ```
@@ -45,6 +51,8 @@ Prérequis :
    - `BASE_URL` doit être l'URL HTTPS publique exacte du site, sans slash final. Elle doit correspondre au domaine utilisé pour le retour Steam OpenID.
    - `SESSION_SECRET` doit être une valeur aléatoire privée d'au moins 32 caractères. Ne pas utiliser la valeur d'exemple.
    - `ADMIN_STEAM_ID` doit contenir le SteamID64 de l'administrateur principal.
+   - `STEAM_API_KEY` est une clé privée Steam Web API utilisée côté serveur pour obtenir les pseudonymes/avatars et vérifier les jeux visibles. Ne jamais la placer dans le navigateur ou sur GitHub.
+   - `CLOUD_AGENT_TOKEN` est un secret partagé avec le futur agent de la machine de jeu, qui pourra signaler les démarrages/arrêts de sessions. Tant que cet agent n'est pas installé, l'état « En jeu » n'est pas alimenté automatiquement.
    - Ne jamais publier ni committer le fichier `.env`.
 
 4. Construire et démarrer le site :
@@ -107,11 +115,52 @@ Prérequis : Node.js 20 ou plus récent et npm.
    ```
 5. Ouvrir `http://localhost:3000`.
 
+## Présence, actualités et sessions de jeu
+
+Le navigateur autorisé envoie un battement de présence toutes les 20 secondes. Un joueur est affiché « Sur le site » si un battement a été reçu récemment. Le statut « En jeu » n'est pas deviné depuis la connexion web : il doit être envoyé par le futur agent cloud gaming via l'API interne.
+
+Exemple de démarrage de session (à appeler depuis le serveur/agent de jeu, jamais depuis le navigateur) :
+
+```bash
+curl -X POST https://votre-domaine.fr/api/internal/game-session \
+  -H "Authorization: Bearer VOTRE_CLOUD_AGENT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "event": "started",
+    "steamId": "76561198000000000",
+    "sessionId": "session-demo-001",
+    "joinUrl": "https://lecteur-de-streaming.example/session-demo-001"
+  }'
+```
+
+L'agent doit ensuite envoyer `event: "heartbeat"` pour cette session environ toutes les 20 à 30 secondes, puis `event: "stopped"` à sa fermeture. Le lien de session n'est montré que lorsque l'agent a fourni une URL HTTPS. Remplacer le domaine fictif de l'exemple par l'URL du lecteur réellement autorisé.
+
+La vérification Unturned utilise l'AppID Steam 304930 et `IPlayerService/GetOwnedGames`. Pour préserver la confidentialité, l'appel est effectué côté serveur avec `STEAM_API_KEY`. Le profil Steam doit exposer ses détails de jeux. Steam ne renvoie les jeux gratuits que si le joueur les a lancés : un résultat « non détecté » n'est donc pas une preuve absolue que le jeu n'est pas dans sa bibliothèque. Voir la documentation Steam : https://partner.steamgames.com/doc/webapi/iplayerservice
+
+## Commandes administrateur
+
+- `/help` : afficher l'aide.
+- `/status` : afficher les compteurs.
+- `/announce <message>` : publier une annonce.
+- `/suspend <SteamID64>` : suspendre un compte.
+- `/activate <SteamID64>` : réactiver un compte.
+- `/remove <SteamID64>` : retirer un compte.
+
+Les actualités publiées apparaissent dans le fil public du site. Les actions importantes sont inscrites dans le journal d'activité.
+
 ## Routes
 
 - `GET /health` : état de santé du serveur.
 - `GET /api/status` : état du projet.
-- `GET /api/me` : état de la session Steam.
+- `GET /api/me` : état de la session Steam et profil public.
+- `POST /api/presence/heartbeat` : présence du joueur connecté.
+- `GET /api/my-session` : session de jeu du joueur connecté.
+- `GET /api/steam/game-check` : vérifier les jeux visibles du compte Steam.
+- `GET /api/news` : actualités publiques.
+- `GET /api/admin/logs` : journal d'activité (administrateur uniquement).
+- `POST /api/admin/news` et `DELETE /api/admin/news/:id` : gérer les actualités.
+- `POST /api/admin/command` : exécuter une commande administrateur.
+- `POST /api/internal/game-session` : événements du futur agent cloud gaming (jeton Bearer requis).
 - `GET /api/admin/users` : liste des comptes (administrateur uniquement).
 - `POST /api/admin/users` : ajouter un compte (administrateur uniquement).
 - `PATCH /api/admin/users/:steamId` : suspendre ou réactiver un compte (administrateur uniquement).
