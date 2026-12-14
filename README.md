@@ -9,8 +9,8 @@ Portail web Arkadium pour préparer l'accès à Unturned depuis un navigateur.
 - Liste des comptes autorisés par SteamID64.
 - Espace administrateur pour ajouter, suspendre, réactiver et retirer des comptes.
 - Présence en direct : joueurs sur le site et sessions de jeu déclarées par l'agent cloud.
-- Profils Steam (pseudo et avatar) via Steam Web API.
-- Vérification de la présence d'Unturned dans les jeux visibles du compte Steam.
+- Profils Steam (pseudo et avatar) via Steam Web API, si une clé API est configurée.
+- Vérification de la présence d'Unturned dans les jeux visibles du compte Steam, si une clé API est configurée.
 - Console de commandes administrateur, fil d'actualités et journal d'activité.
 - Session web avec cookie HTTP-only.
 - Route de santé `GET /health`.
@@ -51,7 +51,7 @@ Prérequis :
    - `BASE_URL` doit être l'URL HTTPS publique exacte du site, sans slash final. Elle doit correspondre au domaine utilisé pour le retour Steam OpenID.
    - `SESSION_SECRET` doit être une valeur aléatoire privée d'au moins 32 caractères. Ne pas utiliser la valeur d'exemple.
    - `ADMIN_STEAM_ID` doit contenir le SteamID64 de l'administrateur principal.
-   - `STEAM_API_KEY` est une clé privée Steam Web API utilisée côté serveur pour obtenir les pseudonymes/avatars et vérifier les jeux visibles. Ne jamais la placer dans le navigateur ou sur GitHub.
+   - `STEAM_API_KEY` est facultative. Sans cette clé, les connexions Steam, les autorisations, la présence, l'administration, les actualités et les journaux continuent de fonctionner. Seuls les pseudonymes/avatars automatiques et le contrôle de jeu sont désactivés ; les comptes restent identifiables avec leur SteamID64 et leur lien de profil Steam. Si une clé est utilisée, elle reste privée côté serveur et ne doit jamais être placée dans le navigateur ou sur GitHub.
    - `CLOUD_AGENT_TOKEN` est un secret partagé avec le futur agent de la machine de jeu, qui pourra signaler les démarrages/arrêts de sessions. Tant que cet agent n'est pas installé, l'état « En jeu » n'est pas alimenté automatiquement.
    - Ne jamais publier ni committer le fichier `.env`.
 
@@ -135,7 +135,7 @@ curl -X POST https://votre-domaine.fr/api/internal/game-session \
 
 L'agent doit ensuite envoyer `event: "heartbeat"` pour cette session environ toutes les 20 à 30 secondes, puis `event: "stopped"` à sa fermeture. Le lien de session n'est montré que lorsque l'agent a fourni une URL HTTPS. Remplacer le domaine fictif de l'exemple par l'URL du lecteur réellement autorisé.
 
-La vérification Unturned utilise l'AppID Steam 304930 et `IPlayerService/GetOwnedGames`. Pour préserver la confidentialité, l'appel est effectué côté serveur avec `STEAM_API_KEY`. Le profil Steam doit exposer ses détails de jeux. Steam ne renvoie les jeux gratuits que si le joueur les a lancés : un résultat « non détecté » n'est donc pas une preuve absolue que le jeu n'est pas dans sa bibliothèque. Voir la documentation Steam : https://partner.steamgames.com/doc/webapi/iplayerservice
+La vérification Unturned est une fonction facultative. Elle utilise l'AppID Steam 304930 et `IPlayerService/GetOwnedGames`, et nécessite `STEAM_API_KEY`. Sans la clé, le bouton de vérification reste masqué et l'utilisateur peut tout de même se connecter et accéder au site. Le profil Steam doit exposer ses détails de jeux. Steam ne renvoie les jeux gratuits que si le joueur les a lancés : un résultat « non détecté » n'est donc pas une preuve absolue que le jeu n'est pas dans sa bibliothèque. Voir la documentation Steam : https://partner.steamgames.com/doc/webapi/iplayerservice
 
 ## Commandes administrateur
 
