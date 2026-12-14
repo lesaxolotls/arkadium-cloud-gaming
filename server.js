@@ -133,7 +133,6 @@ app.get("/api/me", (req, res) => {
   });
 });
 
-
 app.get("/api/admin/users", requireAdmin, (_req, res) => {
   res.json({ users: readUsers() });
 });
@@ -226,7 +225,7 @@ app.post("/auth/logout", (req, res) => {
   });
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, "0.0.0.0", () => {
   console.log("Arkadium Cloud Gaming écoute sur le port " + PORT);
   console.log("Adresse configurée : " + BASE_URL);
 });
