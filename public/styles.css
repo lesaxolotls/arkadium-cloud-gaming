@@ -45,3 +45,23 @@ h2{font-size:20px;margin:8px 0 0}
 footer{padding:24px clamp(22px,7vw,110px);border-top:1px solid #ffffff12;display:flex;justify-content:space-between;font-size:9px}
 [hidden]{display:none!important}
 @media(max-width:650px){.topbar{height:68px}.top-status{font-size:8px}.hero{margin:70px auto 80px}h1{letter-spacing:-2px}.login-panel{padding:20px}.service-grid{grid-template-columns:1fr}.service-card{padding:16px}.section-heading h2{font-size:19px}footer{gap:15px;flex-wrap:wrap}}
+
+.admin-section{max-width:900px;margin:0 auto;padding:0 24px 80px}
+.admin-panel{padding:22px;background:#0e1727;border:1px solid var(--line);border-radius:12px}
+.admin-panel label{display:block;color:var(--muted);font-size:11px;margin-bottom:9px}
+.add-player-row{display:flex;gap:10px}
+.add-player-row input{min-width:0;flex:1;background:#080d19;border:1px solid var(--line);border-radius:7px;padding:12px;color:var(--text);font:inherit}
+.add-player-row button{border:1px solid #54e2df55;background:#54e2df;color:#07131b;border-radius:7px;padding:10px 16px;font-weight:700;cursor:pointer}
+.admin-message{min-height:18px;color:var(--cyan);font-size:11px}
+.admin-message.error{color:#ff8585}
+.admin-list-heading{display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px;font-size:13px}
+.small-button{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:7px;padding:7px 10px;font-size:10px;cursor:pointer}
+.small-button.danger{color:#ff9292;border-color:#713b48}
+.admin-users{display:grid;gap:8px;font-size:12px;color:var(--muted)}
+.admin-user{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;background:#111e31;border:1px solid #24334b;border-radius:8px}
+.admin-user-info{display:grid;gap:5px;min-width:0}
+.admin-user-info strong{font-family:monospace;font-size:12px;overflow-wrap:anywhere}
+.admin-user-info span,.admin-label{font-size:10px;color:var(--muted)}
+.user-active{color:#54d69a!important}.user-suspended{color:#ff9292!important}
+.admin-user-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:600px){.add-player-row{flex-direction:column}.admin-user{align-items:flex-start;flex-direction:column}.admin-user-actions{justify-content:flex-start}}
