@@ -22,3 +22,5 @@ jobs:
         run: |
           node --check server.js
           node --check public/app.js
+      - name: Construire l'image Docker
+        run: docker build --tag arkadium-cloud-gaming:ci .
