@@ -553,7 +553,7 @@ app.post("/api/internal/game-session", (req, res) => {
       joinUrl: joinUrl || null
     };
     writeGameSessions(sessions);
-    addLog("session_jeu_demארree".replace("אר", "ar"), null, steamId, "Session " + sessionId + " démarrée");
+    addLog("session_jeu_demarree", null, steamId, "Session " + sessionId + " démarrée");
   } else {
     const current = sessions[steamId];
     if (!current || current.sessionId !== sessionId) return res.status(404).json({ error: "Session introuvable." });
